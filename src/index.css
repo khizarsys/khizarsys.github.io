@@ -1,0 +1,422 @@
+@import 'tailwindcss';
+
+/* Self-hosted fonts (via @fontsource) */
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+@custom-variant light (&:where(.light, .light *));
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens: dark is default, `.light` on <html> switches theme.   */
+/* ------------------------------------------------------------------ */
+:root {
+  --bg: #05060f;
+  --bg-2: #0a0c1d;
+  --ink: #eef0ff;
+  --muted: #9a9fc4;
+  --line: rgba(160, 175, 255, 0.14);
+  --glass: rgba(18, 22, 48, 0.45);
+  --glass-strong: rgba(14, 17, 38, 0.78);
+  --cyan: #00e5ff;
+  --violet: #8b5cf6;
+  --grain-opacity: 0.06;
+  color-scheme: dark;
+}
+
+.light {
+  --bg: #f4f6ff;
+  --bg-2: #e8ecfb;
+  --ink: #0d1030;
+  --muted: #545a82;
+  --line: rgba(40, 50, 120, 0.14);
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --cyan: #0095b3;
+  --violet: #6d3fe0;
+  --grain-opacity: 0.035;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-glass: var(--glass);
+  --color-cyan: var(--cyan);
+  --color-violet: var(--violet);
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                 */
+/* ------------------------------------------------------------------ */
+html {
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(900px 600px at -10% 30%, rgba(0, 229, 255, 0.07), transparent 60%),
+    var(--bg);
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: rgba(0, 229, 255, 0.3);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Hide the native cursor only when the custom cursor is active */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--cyan), var(--violet));
+  border-radius: 10px;
+  border: 3px solid var(--bg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reusable components                                                  */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .section {
+    @apply relative mx-auto w-full max-w-6xl px-5 py-24 sm:px-8 md:py-32;
+  }
+
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-radius: 1.25rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 20px 60px -30px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Thin animated gradient border that glows on hover */
+  .glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .glow-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.55), transparent 40%, transparent 60%, rgba(139, 92, 246, 0.6));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .glow-border:hover::before {
+    opacity: 1;
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--ink) 0%, var(--cyan) 45%, var(--violet) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    @apply mb-4 inline-flex items-center gap-2 font-mono text-xs tracking-[0.3em] text-cyan uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .section-title {
+    @apply font-display text-4xl font-bold sm:text-5xl md:text-6xl;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-sm text-ink/90 transition;
+    background: color-mix(in srgb, var(--glass) 80%, transparent);
+  }
+  .chip:hover {
+    border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
+    box-shadow: 0 0 18px -6px var(--cyan);
+    transform: translateY(-2px);
+  }
+
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 font-display text-sm font-medium tracking-wide transition-[box-shadow,background-color,color,transform] duration-300 select-none;
+    will-change: transform;
+  }
+  .btn-primary {
+    color: #04121a;
+    background: linear-gradient(110deg, var(--cyan), #6ee7ff 40%, var(--violet));
+    box-shadow: 0 10px 40px -12px rgba(0, 229, 255, 0.7);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 14px 50px -10px rgba(139, 92, 246, 0.9);
+  }
+  .btn-ghost {
+    @apply border border-line text-ink;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 30px -10px var(--cyan);
+  }
+
+  .icon-btn {
+    @apply inline-grid h-11 w-11 place-items-center rounded-full border border-line text-ink/80 transition duration-300;
+    background: var(--glass);
+  }
+  .icon-btn:hover {
+    @apply text-ink;
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px -6px var(--cyan);
+    transform: translateY(-3px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Effects                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Film grain overlay */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Pulsing "online" dot */
+.pulse-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #22c55e;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Glitch effect for the hero name (on hover) */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch:hover::before {
+  opacity: 0.8;
+  color: var(--cyan);
+  animation: glitch-a 0.42s steps(2) 2;
+  -webkit-text-fill-color: var(--cyan);
+}
+.glitch:hover::after {
+  opacity: 0.8;
+  color: var(--violet);
+  animation: glitch-b 0.42s steps(2) 2;
+  -webkit-text-fill-color: var(--violet);
+}
+@keyframes glitch-a {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-4px, -1px); }
+  50% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 1px); }
+  100% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); opacity: 0; }
+}
+@keyframes glitch-b {
+  0% { clip-path: inset(70% 0 5% 0); transform: translate(4px, 1px); }
+  50% { clip-path: inset(5% 0 75% 0); transform: translate(-3px, -1px); }
+  100% { clip-path: inset(40% 0 30% 0); transform: translate(2px, 0); opacity: 0; }
+}
+
+/* Typewriter caret */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--cyan);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Shine sweep (cards) */
+.shine {
+  position: relative;
+  overflow: hidden;
+}
+.shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.9s ease;
+  pointer-events: none;
+}
+.shine:hover::after {
+  left: 130%;
+}
+
+/* Profile photo: morphing blob */
+.blob {
+  animation: blob 12s ease-in-out infinite;
+}
+@keyframes blob {
+  0%, 100% { border-radius: 58% 42% 55% 45% / 48% 60% 40% 52%; }
+  25% { border-radius: 45% 55% 40% 60% / 60% 42% 58% 40%; }
+  50% { border-radius: 52% 48% 62% 38% / 40% 55% 45% 60%; }
+  75% { border-radius: 40% 60% 48% 52% / 55% 40% 60% 45%; }
+}
+
+/* Rotating conic neon ring */
+.neon-ring {
+  background: conic-gradient(from 0deg, var(--cyan), var(--violet), #ff3dbb, var(--cyan));
+  animation: spin 6s linear infinite;
+  filter: blur(0.5px);
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.orbit {
+  animation: spin 24s linear infinite;
+}
+.orbit-reverse {
+  animation: spin 24s linear infinite reverse;
+}
+
+/* Holographic shimmer overlay */
+.holo {
+  background: linear-gradient(125deg, rgba(255, 0, 128, 0.35), rgba(0, 229, 255, 0.35) 30%, rgba(139, 92, 246, 0.35) 60%, rgba(255, 230, 0, 0.3));
+  background-size: 300% 300%;
+  mix-blend-mode: color-dodge;
+  animation: holo 4s ease infinite;
+}
+@keyframes holo {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Scanlines */
+.scanlines {
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px 3px);
+}
+
+/* Infinite marquee */
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* DOS terminal styling (Eclipse Vault) */
+.terminal-glow {
+  color: #33ff66;
+  text-shadow: 0 0 8px rgba(51, 255, 102, 0.6);
+  font-family: var(--font-mono);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: stop decorative animations                           */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .grain {
+    display: none;
+  }
+}

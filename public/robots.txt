@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khizarsys.github.io/sitemap.xml
